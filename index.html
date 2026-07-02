@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards & Quiz ก.พ. 69 (100 ข้อ)</title>
+    <style>
+        /* CSS Variables สำหรับจัดการทั้ง 2 โหมด */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f3f4f6;
+            --text: #1f2937;
+            --card-bg: #ffffff;
+            --card-border: #e5e7eb;
+            --card-back-bg: #e0e7ff;
+            --card-back-text: #1e1b4b;
+            --panel-bg: #ffffff;
+            --option-bg: #f9fafb;
+            --option-hover: #f3f4f6;
+            --option-border: #e5e7eb;
+            --tag-bg: #eef2ff;
+            --mode-selector-bg: #e5e7eb;
+            --mode-btn-active: #ffffff;
+        }
+        
+        /* Dark Mode Override Variables */
+        [data-theme="dark"] {
+            --bg: #111827;
+            --text: #f9fafb;
+            --card-bg: #1f2937;
+            --card-border: #374151;
+            --card-back-bg: #312e81;
+            --card-back-text: #e0e7ff;
+            --panel-bg: #1f2937;
+            --option-bg: #374151;
+            --option-hover: #4b5563;
+            --option-border: #4b5563;
+            --tag-bg: #374151;
+            --mode-selector-bg: #374151;
+            --mode-btn-active: #1f2937;
+        }
+        
+        body {
+            font-family: 'ChulaCharasNew', 'Sarabun', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .header-area {
+            width: 100%;
+            max-width: 650px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .title-group {
+            text-align: left;
+            flex-grow: 1;
+        }
+
+        /* ปุ่มสลับ Theme */
+        .theme-toggle-btn {
+            background: var(--panel-bg);
+            border: 2px solid var(--card-border);
+            color: var(--text);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+            max-width: fit-content;
+        }
+        .theme-toggle-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin: 0 0 5px 0;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        [data-theme="dark"] .subtitle {
+            color: #9ca3af;
+        }
+
+        /* Mode Selector */
+        .mode-selector {
+            display: flex;
+            background: var(--mode-selector-bg);
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            max-width: none;
+            color: var(--text);
+            opacity: 0.7;
+        }
+
+        .mode-btn.active {
+            background: var(--mode-btn-active);
+            color: var(--primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            opacity: 1;
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+            background-color: var(--panel-bg);
+            color: var(--text);
+            font-size: 16px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        /* Flashcard Styles */
+        .flashcard-wrapper {
+            perspective: 1000px;
+            width: 100%;
+            height: 300px;
+            cursor: pointer;
+            margin-bottom: 25px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 16px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .card-front {
+            background-color: var(--card-bg);
+            color: var(--text);
+            border: 2px solid var(--card-border);
+        }
+
+        .card-back {
+            background-color: var(--card-back-bg);
+            color: var(--card-back-text);
+            transform: rotateY(180deg);
+            border: 2px solid var(--primary);
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 15px;
+            font-size: 12px;
+            background: var(--tag-bg);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .card-q-num {
+            position: absolute;
+            bottom: 15px;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .card-text {
+            font-size: 18px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        /* Quiz Styles */
+        .quiz-panel {
+            background: var(--panel-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 2px solid var(--card-border);
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        .quiz-question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 14px 20px;
+            text-align: left;
+            background: var(--option-bg);
+            border: 2px solid var(--option-border);
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            max-width: none;
+            font-weight: normal;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background: var(--option-hover);
+            border-color: var(--primary);
+        }
+
+        /* Result Panel */
+        .result-panel {
+            background: var(--panel-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 2px solid var(--card-border);
+            text-align: center;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--tag-bg);
+            color: var(--primary);
+            font-size: 32px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            border: 4px solid var(--primary);
+        }
+
+        .wrong-list {
+            text-align: left;
+            margin-top: 25px;
+            border-top: 1px solid var(--card-border);
+            padding-top: 20px;
+        }
+
+        .wrong-item {
+            background: #fef2f2;
+            color: #1f2937; /* ล็อกสีข้อความให้อ่านง่ายบนพื้นสีแดง */
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+        [data-theme="dark"] .wrong-item {
+            background: #451a1a;
+            color: #fca5a5;
+        }
+
+        /* Buttons Control */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            flex: 1;
+            max-width: 150px;
+        }
+
+        .btn-wrong { background-color: var(--danger); color: white; }
+        .btn-wrong:hover { background-color: #dc2626; }
+        .btn-correct { background-color: var(--success); color: white; }
+        .btn-correct:hover { background-color: #059669; }
+        .btn-next { background-color: var(--primary); color: white; }
+        .btn-next:hover { background-color: var(--primary-hover); }
+        
+        .hint {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-area">
+        <div class="title-group">
+            <h1>คลังความรู้กฎหมาย ก.พ. 69</h1>
+            <p class="subtitle" id="mainSubtitle">หมวดแฟลชการ์ดสุ่มท่องจำ</p>
+        </div>
+        <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeBtn">
+            🌙 โหมดมืด
+        </button>
+    </div>
+
+    <div class="mode-selector">
+        <button class="mode-btn active" id="modeFlashcard" onclick="switchMode('flashcard')">🃏 โหมดแฟลชการ์ด</button>
+        <button class="mode-btn" id="modeQuiz" onclick="switchMode('quiz')">📝 โหมดข้อสอบเก็บคะแนน</button>
+    </div>
+
+    <div class="filter-section" id="filterArea">
+        <select id="categorySelect" onchange="initCurrentMode()">
+            <option value="all">-- รวมทุกกฎหมาย (100 ข้อ) --</option>
+            <option value="1">พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน พ.ศ. 2534 (ข้อ 1-20)</option>
+            <option value="2">พ.ร.ฎ.ว่าด้วยหลักเกณฑ์และวิธีการการบริหารกิจการบ้านเมืองที่ดี พ.ศ. 2546 (ข้อ 21-40)</option>
+            <option value="3">พ.ร.บ.วิธีปฏิบัติราชการทางปกครอง พ.ศ. 2539 (ข้อ 41-60)</option>
+            <option value="4">พ.ร.บ.ความรับผิดทางละเมิดของเจ้าหน้าที่ พ.ศ. 2539 (ข้อ 61-80)</option>
+            <option value="5">พ.ร.บ.มาตรฐานทางจริยธรรม พ.ศ. 2562 (ข้อ 81-100)</option>
+        </select>
+    </div>
+
+    <div class="stats" id="statsArea">
+        <span id="scoreText">จำได้แล้ว: 0 / 0</span>
+        <span id="progressText">ข้อที่: 0 / 0</span>
+    </div>
+
+    <div id="flashcardArea">
+        <div class="flashcard-wrapper" onclick="flipCard()">
+            <div class="flashcard" id="card">
+                <div class="card-face card-front">
+                    <span class="card-tag" id="cardTag">หมวดหมู่</span>
+                    <p class="card-text" id="questionText">กำลังโหลดคำถาม...</p>
+                    <span class="card-q-num" id="cardNum">ข้อที่ X</span>
+                </div>
+                <div class="card-face card-back">
+                    <span class="card-tag">เฉลย</span>
+                    <p class="card-text" id="answerText">กำลังโหลดคำตอบ...</p>
+                </div>
+            </div>
+        </div>
+        <div class="btn-group">
+            <button class="btn-wrong" onclick="markCard(false); event.stopPropagation();">ยังจำไม่ได้ ❌</button>
+            <button class="btn-correct" onclick="markCard(true); event.stopPropagation();">จำได้แล้ว 👍</button>
+            <button class="btn-next" onclick="nextCard(); event.stopPropagation();">ข้าม ➡️</button>
+        </div>
+    </div>
+
+    <div id="quizArea" class="hidden">
+        <div class="quiz-panel">
+            <div class="quiz-question" id="quizQuestionText">คำถามจะแสดงที่นี่</div>
+            <div class="quiz-options" id="quizOptionsArea">
+                </div>
+        </div>
+    </div>
+
+    <div id="resultArea" class="hidden">
+        <div class="result-panel">
+            <h2>สรุปผลการทำข้อสอบ</h2>
+            <div class="score-circle" id="resultScoreDisplay">0/0</div>
+            <p id="resultFeedback" style="font-weight: bold; font-size: 18px;"></p>
+            <button class="btn-next" style="max-width:200px; margin-bottom:20px;" onclick="initCurrentMode()">ทำใหม่อีกครั้ง</button>
+            
+            <div class="wrong-list" id="wrongAnswersContainer">
+                <h3 style="color: var(--danger);"> รายงานข้อที่ตอบผิด:</h3>
+                <div id="wrongItemsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <p class="hint">คัดสรรข้อมูลโดย แอดมินพี่ต้อม</p>
+</div>
+
+<script>
+    // ดึงข้อมูลดาต้าเซ็ตทั้งหมด 100 ข้อจากไฟล์ PDF
+    const fullDataset = [
+        // หมวด 1
+        { id: 1, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "การจัดระเบียบบริหารราชการแผ่นดินแบ่งออกเป็นกี่ส่วน อะไรบ้าง", a: "แบ่งเป็น 3 ส่วน คือ ระเบียบบริหารราชการส่วนกลาง ส่วนภูมิภาค และส่วนท้องถิ่น" },
+        { id: 2, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ใครเป็นผู้รักษาการตาม พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน", a: "นายกรัฐมนตรี" },
+        { id: 3, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "สำนักนายกรัฐมนตรีมีฐานะเทียบเท่ากับส่วนราชการใด", a: "มีฐานะเป็นกระทรวง" },
+        { id: 4, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "การจัดตั้งกระทรวง ทบวง กรม ต้องตราเป็นกฎหมายใด", a: "ต้องตราเป็นพระราชบัญญัติ" },
+        { id: 5, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "การรวมหรือโอนส่วนราชการที่ไม่เพิ่มตำแหน่งหรืออัตราข้าราชการ ให้ตราเป็นกฎหมายใด", a: "ให้ตราเป็นพระราชกฤษฎีกา" },
+        { id: 6, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "การเปลี่ยนชื่อส่วนราชการและการยุบส่วนราชการ ให้ตราเป็นกฎหมายใด", a: "ให้ตราเป็นพระราชกฤษฎีกา" },
+        { id: 7, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "การแบ่งส่วนราชการภายในกรม ให้ออกเป็นกฎหมายใด", a: "ให้ออกเป็นกฎกระทรวง" },
+        { id: 8, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ส่วนราชการใดรับผิดชอบราชการทางการเมืองของนายกรัฐมนตรี", a: "สำนักเลขาธิการนายกรัฐมนตรี" },
+        { id: 9, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ส่วนราชการใดรับผิดชอบราชการของคณะรัฐมนตรี รัฐสภา และราชการในพระองค์", a: "สำนักเลขาธิการคณะรัฐมนตรี" },
+        { id: 10, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ระเบียบบริหารราชการส่วนภูมิภาคประกอบด้วยอะไรบ้าง", a: "ประกอบด้วยจังหวัดและอำเภอ" },
+        { id: 11, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "การตั้ง ยุบ หรือเปลี่ยนแปลงเขตจังหวัด ต้องตราเป็นกฎหมายใด", a: "ต้องตราเป็นพระราชบัญญัติ" },
+        { id: 12, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "การตั้ง ยุบ หรือเปลี่ยนแปลงเขตอำเภอ ต้องตราเป็นกฎหมายใด", a: "ต้องตราเป็นพระราชกฤษฎีกา" },
+        { id: 13, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ในจังหวัดหนึ่ง ใครเป็นหัวหน้าปกครองบังคับบัญชาข้าราชการฝ่ายบริหารส่วนภูมิภาค", a: "ผู้ว่าราชการจังหวัด" },
+        { id: 14, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ใครเป็นประธานคณะกรมการจังหวัด", a: "ผู้ว่าราชการจังหวัด" },
+        { id: 15, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ก.ธ.จ. ย่อมาจากอะไร และมีหน้าที่อะไรในจังหวัด", a: "คณะกรรมการธรรมาภิบาลจังหวัด มีหน้าที่สอดส่องและเสนอแนะการปฏิบัติภารกิจของหน่วยงานรัฐในจังหวัดให้ใช้วิธีการบริหารกิจการบ้านเมืองที่ดี" },
+        { id: 16, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ผู้ว่าราชการจังหวัดและนายอำเภอ สังกัดกระทรวงใด", a: "สังกัดกระทรวงมหาดไทย" },
+        { id: 17, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ก.พ.ร. ย่อมาจากอะไร", a: "คณะกรรมการพัฒนาระบบราชการ" },
+        { id: 18, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "ใครเป็นประธาน ก.พ.ร.", a: "นายกรัฐมนตรีหรือรองนายกรัฐมนตรีที่นายกรัฐมนตรีมอบหมาย" },
+        { id: 19, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "การมอบอำนาจให้ปฏิบัติราชการแทน ต้องทำในรูปแบบใด", a: "ต้องทำเป็นหนังสือ" },
+        { id: 20, cat: "1", tag: "บริหารราชการแผ่นดิน", q: "การจัดระเบียบบริหารราชการส่วนท้องถิ่นแบ่งเป็นรูปแบบใดบ้าง", a: "องค์การบริหารส่วนจังหวัด เทศบาล สุขาภิบาล และราชการส่วนท้องถิ่นอื่นตามที่มีกฎหมายกำหนด" },
+
+        // หมวด 2
+        { id: 21, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "การบริหารกิจการบ้านเมืองที่ดีต้องมีเป้าหมายสูงสุดเพื่อให้เกิดสิ่งใด", a: "ให้เกิดประโยชน์สุขของประชาชน" },
+        { id: 22, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "การบริหารราชการเพื่อประโยชน์สุขของประชาชน ต้องถือใครเป็นศูนย์กลาง", a: "ต้องถือว่าประชาชนเป็นศูนย์กลาง" },
+        { id: 23, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "ก่อนดำเนินภารกิจใด ส่วนราชการต้องจัดทำสิ่งใดล่วงหน้า", a: "ต้องจัดทำแผนปฏิบัติราชการไว้เป็นการล่วงหน้า" },
+        { id: 24, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "แผนปฏิบัติราชการของส่วนราชการให้จัดทำเป็นแผนระยะเวลากี่ปี", a: "จัดทำเป็นแผนสี่ปี" },
+        { id: 25, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "ส่วนราชการใดมีหน้าที่จัดทำแผนนิติบัญญัติร่วมกับสำนักเลขาธิการนายกรัฐมนตรี", a: "สำนักงานคณะกรรมการกฤษฎีกา" },
+        { id: 26, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "องค์กรใดรับผิดชอบร่วมกันประเมินความคุ้มค่าในการปฏิบัติภารกิจของรัฐ", a: "สำนักงานคณะกรรมการพัฒนาการเศรษฐกิจและสังคมแห่งชาติ และสำนักงบประมาณ" },
+        { id: 27, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "การจัดซื้อจัดจ้างต้องยึดหลักราคาต่ำสุดเสมอไปหรือไม่", a: "ไม่จำเป็น หากวัตถุประสงค์ในการใช้เป็นเหตุให้ต้องคำนึงถึงคุณภาพและการดูแลรักษาเป็นสำคัญ" },
+        { id: 28, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "หากส่วนราชการต้องขออนุญาตจากส่วนราชการอื่น ส่วนราชการผู้อนุญาตต้องแจ้งผลภายในกี่วัน", a: "ภายใน 15 วัน นับแต่วันที่ได้รับคำขอ" },
+        { id: 29, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "หากการอนุมัติล่าช้าเกินกำหนดจนเกิดความเสียหาย จะถือว่าเจ้าหน้าหน้าที่มีความผิดระดับใด", a: "ถือว่าประมาทเลินเล่ออย่างร้ายแรง" },
+        { id: 30, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "การสั่งราชการโดยปกติให้กระทำในรูปแบบใด", a: "ให้กระทำเป็นลายลักษณ์อักษร" },
+        { id: 31, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "หากมีความจำเป็นต้องสั่งราชการด้วยวาจา ผู้รับคำสั่งต้องดำเนินการอย่างไร", a: "ให้บันทึกคำสั่งด้วยวาจาไว้เป็นลายลักษณ์อักษร" },
+        { id: 32, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "ปลัดกระทรวงต้องจัดตั้งสิ่งใดในกระทรวงเพื่ออำนวยความสะดวกแก่ประชาชน", a: "จัดตั้งศูนย์บริการร่วม" },
+        { id: 33, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "การติดต่อสอบถามเป็นหนังสือจากประชาชน ส่วนราชการต้องตอบกลับภายในกี่วัน", a: "ภายใน 15 วัน" },
+        { id: 34, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "กระทรวงใดมีหน้าที่จัดให้มีระบบเครือข่ายสารสนเทศกลาง", a: "กระทรวงเทคโนโลยีสารสนเทศและการสื่อสาร" },
+        { id: 35, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "การปฏิบัติราชการโดยปกติถือเป็นเรื่องเปิดเผย ยกเว้นเพื่อประโยชน์กรณีใด", a: "การรักษาความมั่นคงของประเทศ ความมั่นคงทางเศรษฐกิจ การรักษาความสงบเรียบร้อย หรือการคุ้มครองสิทธิส่วนบุคคล" },
+        { id: 36, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "ข้อร้องเรียนหรือเสนอแนะจากประชาชนที่เกิดจากความเข้าใจผิด ส่วนราชการต้องชี้แจงภายในกี่วัน", a: "ภายใน 15 วัน" },
+        { id: 37, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "การประเมินผลการปฏิบัติราชการเกี่ยวกับผลสัมฤทธิ์และคุณภาพ ต้องจัดให้มีคณะผู้ประเมินลักษณะใด", a: "จัดให้มีคณะผู้ประเมินอิสระ" },
+        { id: 38, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "หากส่วนราชการให้บริการที่มีคุณภาพและประชาชนพึงพอใจ ก.พ.ร. จะเสนอ ครม. ให้จัดสรรสิ่งใดเป็นบำเหน็จความชอบ", a: "จัดสรรเงินเพิ่มพิเศษเป็นบำเหน็จความชอบ" },
+        { id: 39, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "องค์กรปกครองส่วนท้องถิ่นต้องจัดทำหลักเกณฑ์บริหารกิจการบ้านเมืองที่ดี โดยมีใครดูแลและให้ความช่วยเหลือ", a: "กระทรวงมหาดไทย" },
+        { id: 40, cat: "2", tag: "กิจการบ้านเมืองที่ดี", q: "เมื่อนายกรัฐมนตรีพ้นจากตำแหน่ง ใครมีหน้าที่สรุปผลการปฏิบัติราชการและให้ข้อมูลต่อนายกรัฐมนตรีคนใหม่", a: "หัวหน้าส่วนราชการ" },
+
+        // หมวด 3
+        { id: 41, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "พ.ร.บ.วิธีปฏิบัติราชการทางปกครอง ไม่ใช้บังคับแก่หน่วยงานหรือการพิจารณาใดบ้าง", a: "รัฐสภา คณะรัฐมนตรี องค์กรตามรัฐธรรมนูญ ศาล การดำเนินงานทางนโยบาย นโยบายต่างประเทศ ทหารในยุทธการ กระบวนการยุติธรรมทางอาญา และองค์การศาสนา" },
+        { id: 42, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "“คำสั่งทางปกครอง” มีความหมายว่าอย่างไร", a: "การใช้อำนาจของเจ้าหน้าที่ที่มีผลเป็นการสร้างนิติสัมพันธ์ หรือมีผลกระทบต่อสิทธิหน้าที่ของบุคคล เช่น การสั่งการ อนุญาต อนุมัติ" },
+        { id: 43, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "เจ้าหน้าที่จะพิจารณาคดีทางปกครองได้หรือไม่ หากคู่กรณีเป็นญาติ (เช่น ลูกพี่ลูกน้อง)", a: "ทำไม่ได้ (ถือเป็นญาติภายในสามชั้น)" },
+        { id: 44, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "ผู้มีความสามารถเข้าสู่กระบวนการพิจารณาทางปกครองได้ ต้องมีสถานะใด", a: "ต้องเป็นผู้บรรลุนิติภาวะ หรือมีกฎหมายเฉพาะกำหนดให้ทำได้" },
+        { id: 45, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "กรณีผู้ยื่นคำขอร่วมกันเกิน 50 คน โดยไม่ได้ตั้งตัวแทน เจ้าหน้าที่จะดำเนินการอย่างไร", a: "ให้เจ้าหน้าที่แต่งตั้งบุคคลที่คู่กรณีฝ่ายข้างมากเห็นชอบเป็นตัวแทนร่วม" },
+        { id: 46, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "เอกสารที่ใช้ยื่นต่อเจ้าหน้าที่ ต้องทำเป็นภาษาอะไร", a: "ภาษาไทย หากเป็นภาษาต่างประเทศต้องมีคำแปลที่มีการรับรองความถูกต้อง" },
+        { id: 47, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "หากคำขอหรือเอกสารไม่ครบถ้วน เจ้าหน้าที่ต้องแจ้งผู้ยื่นคำขอทราบภายในกี่วัน", a: "แจ้งทันที หรือภายในไม่เกิน 7 วันนับแต่วันที่ได้รับคำขอ" },
+        { id: 48, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "คำสั่งทางปกครองสามารถทำด้วยวาจาได้หรือไม่", a: "ทำได้ แต่หากผู้รับคำสั่งร้องขอภายใน 7 วัน เจ้าหน้าที่ต้องยืนยันเป็นหนังสือ" },
+        { id: 49, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "คำสั่งทางปกครองที่เป็นหนังสือ ต้องประกอบด้วยเหตุผลส่วนใดบ้าง", a: "ข้อเท็จจริงอันเป็นสาระสำคัญ ข้อกฎหมายที่อ้างอิง และข้อพิจารณาและข้อสนับสนุนในการใช้ดุลพินิจ" },
+        { id: 50, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "การอุทธรณ์คำสั่งทางปกครองต้องยื่นภายในกี่วันนับแต่ได้รับแจ้ง", a: "ภายใน 15 วัน" },
+        { id: 51, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "การยื่นอุทธรณ์ ทำให้คำสั่งทางปกครองถูกทุเลาการบังคับทันทีหรือไม่", a: "ไม่เป็นเหตุให้ทุเลาการบังคับ เว้นแต่จะมีการสั่งให้ทุเลา" },
+        { id: 52, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "เจ้าหน้าที่ผู้มีอำนาจต้องพิจารณาคำอุทธรณ์ให้แล้วเสร็จภายในกี่วัน", a: "ภายใน 30 วัน" },
+        { id: 53, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "การขอให้พิจารณาใหม่ ต้องยื่นขอภายในกี่วันนับแต่รู้เหตุ", a: "ภายใน 90 วัน" },
+        { id: 54, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "การเพิกถอนคำสั่งทางปกครองที่มีลักษณะให้ประโยชน์ ต้องกระทำภายในกี่วัน", a: "ภายใน 90 วัน นับแต่วันที่รู้เหตุที่จะให้เพิกถอนคำสั่งนั้น" },
+        { id: 55, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "คำสั่งทางปกครองที่ให้ชำระเงิน หากฝ่าฝืน เจ้าหน้าที่จะมีหนังสือเตือนให้ชำระภายในระยะเวลาไม่น้อยกว่ากี่วัน", a: "ไม่น้อยกว่า 7 วัน" },
+        { id: 56, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "หน่วยงานของรัฐมีอายุความในการยึดหรืออายัดทรัพย์สินกรณยังไม่ได้รับชำระเงินกี่ปี", a: "ภายใน 10 ปี นับแต่วันที่คำสั่งทางปกครองที่กำหนดให้ชำระเงินเป็นที่สุด" },
+        { id: 57, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "ค่าปรับบังคับการสำหรับคำสั่งให้กระทำหรือละเว้นกระทำ กำหนดไว้ไม่เกินวันละเท่าใด", a: "ไม่เกิน 50,000 บาทต่อวัน" },
+        { id: 58, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "การแจ้งคำสั่งโดยส่งทางไปรษณีย์ตอบรับภายในประเทศ ถือว่าได้รับแจ้งเมื่อใด", a: "เมื่อครบกำหนด 7 วันนับแต่วันส่ง" },
+        { id: 59, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "หากแจ้งคำสั่งต่อผู้รับเกิน 50 คนโดยวิธีปิดประกาศ ถือว่าได้รับแจ้งเมื่อใด", a: "เมื่อล่วงพ้นระยะเวลา 15 วันนับแต่วันที่ได้แจ้งโดยวิธีดังกล่าว" },
+        { id: 60, cat: "3", tag: "วิธีปฏิบัติราชการทางปกครอง", q: "การประชุมของคณะกรรมการที่มีอำนาจพิจารณาทางปกครอง ต้องมีกรรมการประชุมกี่คนจึงเป็นองค์ประชุม", a: "อย่างน้อยกึ่งหนึ่ง" },
+
+        // หมวด 4
+        { id: 61, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หากเจ้าหน้าที่กระทำละเมิดต่อเอกชน “ในการปฏิบัติหน้าที่” ผู้เสียหายต้องฟ้องเรียกร้องค่าเสียหายจากใคร", a: "ต้องฟ้องหน่วยงานของรัฐโดยตรง (จะฟ้องเจ้าหน้าที่ไม่ได้)" },
+        { id: 62, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หากการละเมิดเกิดจากการปฏิบัติหน้าที่ แต่เจ้าหน้าที่คนนั้นไม่ได้สังกัดหน่วยงานรัฐแห่งใด ให้ฟ้องใคร", a: "ถือว่ากระทรวงการคลังเป็นหน่วยงานของรัฐที่ต้องรับผิด" },
+        { id: 63, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หากการละเมิด “มิใช่” การกระทำในการปฏิบัติหน้าที่ ผู้เสียหายต้องฟ้องใคร", a: "ต้องฟ้องเจ้าหน้าที่เป็นการเฉพาะตัวโดยตรง (จะฟ้องหน่วยงานของรัฐไม่ได้)" },
+        { id: 64, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หน่วยงานของรัฐจะเรียกให้เจ้าหน้าที่ชดใช้ค่าสินไหมทดแทนได้ในกรณีใด", a: "เฉพาะกรณีที่เจ้าหน้าที่กระทำการนั้นไปด้วยความจงใจ หรือประมาทเลินเล่ออย่างร้ายแรง" },
+        { id: 65, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หากการละเมิดเกิดจากความผิดของส่วนรวมหรือระบบงานของรัฐด้วย การเรียกเงินชดใช้จากเจ้าหน้าที่จะพิจารณาอย่างไร", a: "ให้หักส่วนแห่งความรับผิดของหน่วยงานของรัฐนั้นออกด้วย" },
+        { id: 66, cat: "4", tag: "ความรับผิดทางละเมิด", q: "กรณีเจ้าหน้าที่หลายคนร่วมกันกระทำละเมิด จะใช้หลักกฎหมาย “ลูกหนี้ร่วม” ได้หรือไม่", a: "ไม่ให้นำหลักเรื่องลูกหนี้ร่วมมาใช้บังคับ (เจ้าหน้าที่รับผิดเฉพาะส่วนของตนเท่านั้น)" },
+        { id: 67, cat: "4", tag: "ความรับผิดทางละเมิด", q: "สิทธิที่หน่วยงานรัฐจะเรียกค่าสินไหมทดแทนจากเจ้าหน้าที่ มีอายุความกี่ปี", a: "2 ปี นับแต่วันที่หน่วยงานของรัฐรู้ถึงการละเมิดและรู้ตัวเจ้าหน้าที่" },
+        { id: 68, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หากหน่วยงานรัฐเห็นว่าเจ้าหน้าที่ไม่ต้องรับผิด แต่กระทรวงการคลังตรวจสอบแล้วเห็นว่าต้องรับผิด อายุความเรียกร้องมีกำหนดกี่ปี", a: "1 ปี นับแต่วันที่หน่วยงานของรัฐมีคำสั่งตามความเห็นของกระทรวงการคลัง" },
+        { id: 69, cat: "4", tag: "ความรับผิดทางละเมิด", q: "อายุความที่หน่วยงานรัฐและเจ้าหน้าที่จะเรียกร้องค่าสินไหมทดแทนต่อกัน กรณีที่ฝ่ายหนึ่งได้ชดใช้ให้ผู้เสียหายไปแล้ว มีกำหนดกี่ปี", a: "1 ปี นับแต่วันที่ได้ใช้ค่าสินไหมทดแทนนั้นแก่ผู้เสียหาย" },
+        { id: 70, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หากผู้เสียหายฟ้องผิดตัว ศาลพิพากษายกฟ้อง จะมีการขยายอายุความให้ไปฟ้องผู้ที่ต้องรับผิดใหม่ได้ภายในเวลาเท่าใด", a: "ขยายอายุความออกไปถึง 6 เดือน นับแต่วันที่คำพิพากษานั้นถึงที่สุด" },
+        { id: 71, cat: "4", tag: "ความรับผิดทางละเมิด", q: "ผู้เสียหายสามารถร้องขอให้หน่วยงานของรัฐชดใช้ค่าเสียหายโดยไม่ต้องยื่นฟ้องศาลได้หรือไม่", a: "สามารถยื่นคำขอต่อหน่วยงานของรัฐให้พิจารณาชดใช้ได้โดยตรง" },
+        { id: 72, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หน่วยงานของรัฐต้องพิจารณาคำขอค่าเสียหายของประชาชนให้เสร็จภายในกี่วัน", a: "ภายใน 180 วัน" },
+        { id: 73, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หากพิจารณาไม่เสร็จใน 180 วัน รัฐมนตรีเจ้าสังกัดขยายเวลาได้อีกไม่เกินกี่วัน", a: "ขยายระยะเวลาให้อีกได้ไม่เกิน 180 วัน" },
+        { id: 74, cat: "4", tag: "ความรับผิดทางละเมิด", q: "หากผู้เสียหายไม่พอใจผลการพิจารณาชดใช้ของหน่วยงานรัฐ สามารถไปร้องทุกข์ต่อหน่วยงานใด", a: "ร้องทุกข์ต่อคณะกรรมการวินิจฉัยร้องทุกข์ (ปัจจุบันคือศาลปกครอง)" },
+        { id: 75, cat: "4", tag: "ความรับผิดทางละเมิด", q: "ผู้เสียหายต้องร้องทุกข์หรือฟ้องคดีภายในกี่วันนับแต่ได้รับแจ้งผลการวินิจฉัย", a: "ภายใน 90 วัน" },
+        { id: 76, cat: "4", tag: "ความรับผิดทางละเมิด", q: "เจ้าหน้าที่รัฐที่ถูกเรียกให้ชดใช้ค่าสินไหม สามารถขอผ่อนชำระได้หรือไม่", a: "ได้ โดยคำนึงถึงรายได้ ฐานะครอบครัว ความรับผิดชอบ และพฤติการณ์แห่งกรณี" },
+        { id: 77, cat: "4", tag: "ความรับผิดทางละเมิด", q: "พ.ร.บ.ฉบับนี้ มีผลให้หลักกฎหมายใดในประมวลกฎหมายแพ่งที่ขัดแย้งกันถูกยกเลิกการบังคับใช้กับเจ้าหน้าที่รัฐ", a: "บรรดากฎหมายที่ขัดหรือแย้ง รวมถึงหลักความรับผิดลูกหนี้ร่วม" },
+        { id: 78, cat: "4", tag: "ความรับผิดทางละเมิด", q: "รัฐวิสาหกิจประเภทใดที่ถือเป็น “หน่วยงานของรัฐ” ตาม พ.ร.บ.ฉบับนี้", a: "รัฐวิสาหกิจที่ตั้งขึ้นโดยพระราชบัญญัติหรือพระราชกฤษฎีกา" },
+        { id: 79, cat: "4", tag: "ความรับผิดทางละเมิด", q: "ในคดีที่ผู้เสียหายฟ้องหน่วยงานรัฐ หน่วยงานรัฐสามารถขอให้ศาลเรียกเจ้าหน้าที่เข้ามาเป็นคู่ความในคดีได้หรือไม่", a: "ได้ หากเห็นว่าเป็นเรื่องที่เจ้าหน้าที่ต้องรับผิดหรือต้องร่วมรับผิด" },
+        { id: 80, cat: "4", tag: "ความรับผิดทางละเมิด", q: "ใครเป็นผู้รับสนองพระบรมราชโองการ ใน พ.ร.บ.ความรับผิดทางละเมิดของเจ้าหน้าที่ พ.ศ. 2539", a: "บรรหาร ศิลปอาชา (นายกรัฐมนตรี)" },
+
+        // หมวด 5
+        { id: 81, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "พ.ร.บ.มาตรฐานทางจริยธรรม ไม่ใช้บังคับกับหน่วยงานใดบ้าง", a: "หน่วยงานธุรการของรัฐสภา องค์กรอิสระ ศาล และองค์กรอัยการ" },
+        { id: 82, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "มาตรฐานทางจริยธรรมของเจ้าหน้าที่รัฐมีกำหนดไว้หลักๆ ทั้งหมดกี่ประการ", a: "7 ประการ" },
+        { id: 83, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "มาตรฐานทางจริยธรรมข้อแรกสุดคืออะไร", a: "ยึดมั่นในสถาบันหลักของประเทศ อันได้แก่ ชาติ ศาสนา พระมหากษัตริย์ และการปกครองระบอบประชาธิปไตยอันมีพระมหากษัตริย์ทรงเป็นประมุข" },
+        { id: 84, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "“กล้าตัดสินใจและกระทำในสิ่งที่ถูกต้องชอบธรรม” เป็นมาตรฐานทางจริยธรรมข้อที่เท่าใด", a: "ข้อที่ 3" },
+        { id: 85, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "หน่วยงานใดมีหน้าที่จัดทำ “ประมวลจริยธรรม” สำหรับข้าราชการพลเรือน และครู", a: "องค์กรกลางบริหารงานบุคคล" },
+        { id: 86, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "ใครเป็นผู้จัดทำประมวลจริยธรรมสำหรับข้าราชการการเมือง", a: "คณะรัฐมนตรี" },
+        { id: 87, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "องค์กรใดเป็นผู้จัดทำประมวลจริยธรรมสำหรับข้าราชการทหาร", a: "สภากลาโหม" },
+        { id: 88, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "องค์กรใดเป็นผู้จัดทำประมวลจริยธรรมสำหรับผู้บริหารและพนักงานรัฐวิสาหกิจ", a: "สำนักงานคณะกรรมการนโยบายรัฐวิสาหกิจ" },
+        { id: 89, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "หากมีข้อสงสัยว่าองค์กรใดมีหน้าที่จัดทำประมวลจริยธรรม ให้หน่วยงานใดเป็นผู้วินิจฉัย", a: "ก.ม.จ." },
+        { id: 90, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "ก.ม.จ. ย่อมาจากอะไร และใครเป็นประธาน", a: "คณะกรรมการมาตรฐานทางจริยธรรม โดยมีนายกรัฐมนตรี หรือรองนายกรัฐมนตรีซึ่งนายกรัฐมนตรีมอบหมาย เป็นประธาน" },
+        { id: 91, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "กรรมการผู้ทรงคุณวุฒิใน ก.ม.จ. แต่งตั้งโดยใคร และมีจำนวนไม่เกินกี่คน", a: "แต่งตั้งโดยนายกรัฐมนตรี มีจำนวนไม่เกิน 5 คน" },
+        { id: 92, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "ใครเป็นกรรมการและเลขานุการโดยตำแหน่งของ ก.ม.จ.", a: "เลขาธิการ ก.พ." },
+        { id: 93, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "อายุขั้นต่ำของบุคคลที่จะมาเป็นกรรมการผู้ทรงคุณวุฒิใน ก.ม.จ. คือเท่าใด", a: "ไม่ต่ำกว่า 45 ปี" },
+        { id: 94, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "วาระการดำรงตำแหน่งของกรรมการผู้ทรงคุณวุฒิใน ก.ม.จ. คือกี่ปี และดำรงตำแหน่งติดต่อกันเกินกี่วาระไม่ได้", a: "คราวละ 3 ปี และติดต่อกันเกิน 2 วาระไม่ได้" },
+        { id: 95, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "ก.ม.จ. สามารถมีมติให้กรรมการผู้ทรงคุณวุฒิออกจากตำแหน่งด้วยคะแนนเสียงเท่าใด", a: "ไม่น้อยกว่ากึ่งหนึ่งของจำนวนกรรมการเท่าที่มีอยู่" },
+        { id: 96, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "ก.ม.จ. ต้องจัดให้มีการทบทวนมาตรฐานทางจริยธรรมทุกๆ กี่ปี", a: "ทุก 5 ปี (หรืออาจเร็วกว่านั้นหากจำเป็น)" },
+        { id: 97, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "การประชุมของ ก.ม.จ. ต้องมีกรรมการเข้าประชุมกี่คนจึงจะเป็นองค์ประชุม", a: "ไม่น้อยกว่ากึ่งหนึ่งของจำนวนกรรมการทั้งหมด" },
+        { id: 98, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "หน่วยงานของรัฐต้องจัดทำรายงานประจำปีด้านจริยธรรมเสนอต่อ ก.ม.จ. ในช่วงเวลาใด", a: "ทุกสิ้นปีงบประมาณ" },
+        { id: 99, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "ผู้รับสนองพระบรมราชโองการ ใน พ.ร.บ.มาตรฐานทางจริยธรรม พ.ศ. 2562 คือใคร", a: "พลเอก ประยุทธ์ จันทร์โอชา" },
+        { id: 100, cat: "5", tag: "มาตรฐานทางจริยธรรม", q: "เพื่อให้ประมวลจริยธรรมในภาครัฐมีมาตรฐานระดับเดียวกัน องค์กรอิสระหรือศาล จะต้องปฏิบัติตัวอย่างไรในการจัดทำประมวลจริยธรรม", a: "ให้นำมาตรฐานทางจริยธรรม 7 ประการไปใช้ประกอบการพิจารณาจัดทำประมวลจริยธรรมของตน" }
+    ];
+
+    const distractorBank = {
+        lawType: ["พระราชบัญญัติ", "พระราชกฤษฎีกา", "กฎกระทรวง", "ระเบียบสำนักนายกรัฐมนตรี", "ประกาศกระทรวง"],
+        days: ["ภายใน 7 วัน", "ภายใน 15 วัน", "ภายใน 30 วัน", "ภายใน 45 วัน", "ภายใน 60 วัน", "ภายใน 90 วัน", "ภายใน 180 วัน"],
+        years: ["ภายใน 1 ปี", "ภายใน 2 ปี", "ภายใน 3 ปี", "ภายใน 5 ปี", "ภายใน 10 ปี"],
+        persons: ["นายกรัฐมนตรี", "ปลัดกระทรวง", "ผู้ว่าราชการจังหวัด", "เลขาธิการ ก.พ.", "รัฐมนตรีเจ้าสังกัด", "หัวหน้าส่วนราชการ"],
+        orgs: ["ก.พ.ร.", "ก.ม.จ.", "ก.พ.", "คณะรัฐมนตรี", "สำนักงานคณะกรรมการกฤษฎีกา", "กระทรวงมหาดไทย"],
+        general: [
+            "ระเบียบบริหารราชการส่วนกลาง ส่วนภูมิภาค และส่วนท้องถิ่น",
+            "ถือว่าประชาชนเป็นศูนย์กลาง",
+            "จัดตั้งศูนย์บริการร่วม",
+            "ไม่ให้นำหลักเรื่องลูกหนี้ร่วมมาใช้บังคับ",
+            "ประมาทเลินเล่ออย่างร้ายแรง",
+            "ต้องทำเป็นลายลักษณ์อักษร",
+            "จัดให้มีคณะผู้ประเมินอิสระ"
+        ]
+    };
+
+    let currentMode = 'flashcard';
+    let activeDataset = [];
+    let currentIndex = 0;
+    let cardScore = 0;
+    let quizScore = 0;
+    let wrongAnswersReport = [];
+
+    // ฟังก์ชันจัดการระบบสลับ Theme (Light/Dark Mode)
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute("data-theme");
+        if (currentTheme === "dark") {
+            document.documentElement.setAttribute("data-theme", "light");
+            document.getElementById("themeBtn").innerText = "🌙 โหมดมืด";
+        } else {
+            document.documentElement.setAttribute("data-theme", "dark");
+            document.getElementById("themeBtn").innerText = "☀️ โหมดปกติ";
+        }
+    }
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function switchMode(mode) {
+        currentMode = mode;
+        document.getElementById("modeFlashcard").classList.toggle("active", mode === 'flashcard');
+        document.getElementById("modeQuiz").classList.toggle("active", mode === 'quiz');
+        
+        if (mode === 'flashcard') {
+            document.getElementById("mainSubtitle").innerText = "หมวดแฟลชการ์ดสุ่มท่องจำ";
+            document.getElementById("flashcardArea").classList.remove("hidden");
+            document.getElementById("quizArea").classList.add("hidden");
+            document.getElementById("resultArea").classList.add("hidden");
+            document.getElementById("filterArea").classList.remove("hidden");
+            document.getElementById("statsArea").classList.remove("hidden");
+        } else {
+            document.getElementById("mainSubtitle").innerText = "หมวดข้อสอบ 4 ตัวเลือกเก็บคะแนน (เฉลยตอนท้าย)";
+            document.getElementById("flashcardArea").classList.add("hidden");
+            document.getElementById("quizArea").classList.remove("hidden");
+            document.getElementById("resultArea").classList.add("hidden");
+            document.getElementById("filterArea").classList.remove("hidden");
+            document.getElementById("statsArea").classList.remove("hidden");
+        }
+        initCurrentMode();
+    }
+
+    function initCurrentMode() {
+        const selected = document.getElementById("categorySelect").value;
+        if (selected === "all") {
+            activeDataset = [...fullDataset];
+        } else {
+            activeDataset = fullDataset.filter(item => item.cat === selected);
+        }
+        shuffle(activeDataset);
+        currentIndex = 0;
+        
+        if (currentMode === 'flashcard') {
+            cardScore = 0;
+            updateFlashcardUI();
+        } else {
+            quizScore = 0;
+            wrongAnswersReport = [];
+            document.getElementById("resultArea").classList.add("hidden");
+            document.getElementById("quizArea").classList.remove("hidden");
+            updateQuizUI();
+        }
+    }
+
+    /* FLASHCARD MODE */
+    function flipCard() {
+        document.getElementById("card").classList.toggle("flipped");
+    }
+
+    function updateFlashcardUI() {
+        if (activeDataset.length === 0) return;
+        document.getElementById("card").classList.remove("flipped");
+        
+        setTimeout(() => {
+            const current = activeDataset[currentIndex];
+            document.getElementById("questionText").innerText = current.q;
+            document.getElementById("answerText").innerText = current.a;
+            document.getElementById("cardTag").innerText = current.tag;
+            document.getElementById("cardNum").innerText = `ข้อที่ ${current.id}`;
+            
+            document.getElementById("scoreText").innerText = `จำได้แล้ว: ${cardScore} ข้อ`;
+            document.getElementById("progressText").innerText = `ความคืบหน้า: ${currentIndex + 1} / ${activeDataset.length}`;
+        }, 150); 
+    }
+
+    function markCard(isCorrect) {
+        if (isCorrect) cardScore++;
+        currentIndex++;
+        if (currentIndex >= activeDataset.length) {
+            alert(`🎉 ยินดีด้วยครับ! คุณทบทวนแฟลชการ์ดหมวดนี้ครบแล้ว\nคะแนนจำได้ของคุณ: ${cardScore} / ${activeDataset.length}`);
+            currentIndex = 0;
+            cardScore = 0;
+            shuffle(activeDataset);
+        }
+        updateFlashcardUI();
+    }
+
+    function nextCard() {
+        currentIndex++;
+        if (currentIndex >= activeDataset.length) {
+            currentIndex = 0;
+            shuffle(activeDataset);
+        }
+        updateFlashcardUI();
+    }
+
+    /* QUIZ MODE */
+    function getDistractors(correctAnswer, count = 3) {
+        let pool = [];
+        if (correctAnswer.includes("พระราชบัญญัติ") || correctAnswer.includes("พระราชกฤษฎีกา") || correctAnswer.includes("กฎกระทรวง")) {
+            pool = distractorBank.lawType;
+        } else if (correctAnswer.includes("วัน")) {
+            pool = distractorBank.days;
+        } else if (correctAnswer.includes("ปี")) {
+            pool = distractorBank.years;
+        } else if (correctAnswer.includes("นายก") || correctAnswer.includes("ผู้ว่า") || correctAnswer.includes("เลขาธิการ") || correctAnswer.includes("รัฐมนตรี")) {
+            pool = distractorBank.persons;
+        } else if (correctAnswer.includes("ก.ม.จ.") || correctAnswer.includes("ก.พ.ร.") || correctAnswer.includes("คณะรัฐมนตรี") || correctAnswer.includes("กระทรวง")) {
+            pool = distractorBank.orgs;
+        } else {
+            pool = distractorBank.general;
+        }
+
+        let filteredPool = pool.filter(item => item.trim() !== correctAnswer.trim());
+        if (filteredPool.length < count) {
+            filteredPool = filteredPool.concat(distractorBank.general).filter(item => item.trim() !== correctAnswer.trim());
+        }
+        shuffle(filteredPool);
+        return filteredPool.slice(0, count);
+    }
+
+    function updateQuizUI() {
+        if (activeDataset.length === 0) return;
+        const current = activeDataset[currentIndex];
+        
+        document.getElementById("scoreText").innerText = `โหมดทำข้อสอบ`;
+        document.getElementById("progressText").innerText = `ข้อที่: ${currentIndex + 1} / ${activeDataset.length}`;
+        document.getElementById("quizQuestionText").innerText = `[ข้อที่ ${current.id}] ${current.q}`;
+        
+        const correctAns = current.a;
+        const distractors = getDistractors(correctAns, 3);
+        
+        let options = [
+            { text: correctAns, isCorrect: true },
+            { text: distractors[0] || "ไม่มีข้อถูก", isCorrect: false },
+            { text: distractors[1] || "ผิดทุกข้อ", isCorrect: false },
+            { text: distractors[2] || "ถูกทุกข้อ", isCorrect: false }
+        ];
+        
+        shuffle(options);
+        
+        const optionsArea = document.getElementById("quizOptionsArea");
+        optionsArea.innerHTML = "";
+        
+        options.forEach((opt, idx) => {
+            const choiceLabel = String.fromCharCode(65 + idx);
+            const btn = document.createElement("button");
+            btn.className = "option-btn";
+            btn.innerText = `${choiceLabel}. ${opt.text}`;
+            btn.onclick = () => handleQuizAnswer(opt.isCorrect, opt.text, correctAns, current.q, current.id);
+            optionsArea.appendChild(btn);
+        });
+    }
+
+    function handleQuizAnswer(isCorrect, chosenText, correctText, questionText, qId) {
+        if (isCorrect) quizScore++;
+        else {
+            wrongAnswersReport.push({
+                id: qId,
+                question: questionText,
+                chosen: chosenText,
+                correct: correctText
+            });
+        }
+        
+        currentIndex++;
+        if (currentIndex < activeDataset.length) {
+            updateQuizUI();
+        } else {
+            showQuizResults();
+        }
+    }
+
+    function showQuizResults() {
+        document.getElementById("quizArea").classList.add("hidden");
+        document.getElementById("filterArea").classList.add("hidden");
+        document.getElementById("statsArea").classList.add("hidden");
+        document.getElementById("resultArea").classList.remove("hidden");
+        
+        document.getElementById("resultScoreDisplay").innerText = `${quizScore} / ${activeDataset.length}`;
+        const percent = (quizScore / activeDataset.length) * 100;
+        let feedback = "";
+        if (percent === 100) feedback = "🏆 ยอดเยี่ยมที่สุด! คุณจำเนื้อหากฎหมายหมวดนี้ได้แม่นยำเต็ม 100%";
+        else if (percent >= 80) feedback = "✨ เก่งมากครับ! มีความพร้อมในการสอบสูงมาก ทบทวนข้อผิดอีกนิดก็เต็มแล้ว";
+        else if (percent >= 50) feedback = "👍 ผ่านเกณฑ์ครึ่งหนึ่ง! แนะนำให้เปิดโหมดแฟลชการ์ดท่องจำเพิ่มเติมในส่วนที่พลาด";
+        else feedback = "📚 แนะนำให้กลับไปอ่านและใช้โหมดแฟลชการ์ดสุ่มจำซ้ำบ่อย ๆ นะครับ สู้ ๆ!";
+        
+        document.getElementById("resultFeedback").innerText = feedback;
+        
+        const wrongItemsList = document.getElementById("wrongItemsList");
+        const wrongAnswersContainer = document.getElementById("wrongAnswersContainer");
+        wrongItemsList.innerHTML = "";
+        
+        if (wrongAnswersReport.length === 0) {
+            wrongAnswersContainer.classList.add("hidden");
+        } else {
+            wrongAnswersContainer.classList.remove("hidden");
+            wrongAnswersReport.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "wrong-item";
+                div.innerHTML = `
+                    <strong>ข้อที่ ${item.id}: ${item.question}</strong><br>
+                    <span style="color:#ef4444; font-weight:bold;">❌ ช้อยส์ที่คุณตอบ: ${item.chosen}</span><br>
+                    <span style="color:#10b981; font-weight:bold;">✅ คำตอบที่ถูกต้อง: ${item.correct}</span>
+                `;
+                wrongItemsList.appendChild(div);
+            });
+        }
+    }
+
+    initCurrentMode();
+</script>
+
+</body>
+</html>
